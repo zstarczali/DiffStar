@@ -32,6 +32,12 @@ const aiOn = () => S.settings?.ai_enabled !== false;
 const aiKey = () => (isOllama() ? S.settings?.ollama_model || '' : isClaudeCli() ? 'cli' : (isDeepSeek() ? S.settings?.deepseek_api_key : S.settings?.anthropic_api_key) || '');
 const aiProviderName = () => (isOllama() ? 'Ollama' : isDeepSeek() ? 'DeepSeek' : isClaudeCli() ? 'Claude Code CLI' : 'Anthropic Claude');
 const aiModel = () => (isOllama() ? S.settings?.ollama_model : isDeepSeek() ? S.settings?.deepseek_model : S.settings?.ai_model) || '';
+// Stop of the running AI requests (backend ai_cancel). The next request waits
+// until the stop has reached the backend, so it is not stopped itself.
+let aiStopping = Promise.resolve();
+const aiStop = () => (aiStopping = invoke('ai_cancel').catch(() => {}));
+// Closes the AI panel and stops its request (a local model would keep working).
+const closeAiPanel = () => { const p = document.querySelector('.ai-panel'); p?.stopAi?.(); p?.remove(); };
 
 async function saveSettings() {
   try { await invoke('save_settings', { settings: S.settings }); } catch (e) { toast(String(e), 'err'); }
@@ -419,7 +425,7 @@ function renderWelcome(el) {
 
 /** run(question, history) -> {text, truncated}; presets: quick follow-up questions */
 function aiPanel(title, run, presets = []) {
-  document.querySelector('.ai-panel')?.remove();
+  closeAiPanel();
   if (!aiOn()) { toast(t('Az AI funkciók ki vannak kapcsolva (Beállítások → AI).'), 'err'); return; }
   if (!aiKey()) {
     toast(t('Az AI funkciókhoz add meg az API kulcsot (vagy válaszd a Claude Code CLI-t) a Beállításokban.'), 'err');
@@ -431,17 +437,25 @@ function aiPanel(title, run, presets = []) {
   const input = h('textarea.inp.ai-ask', { rows: 2, placeholder: t('Kérdezz az eltérésekről… (Enter: küldés, Shift+Enter: új sor)') });
   const send = h('button.btn.sm.ai', { on: { click: () => ask(input.value.trim()) } }, icon('sparkle'), t('Kérdés'));
   let busy = false;
+  let stopped = false;
+  const stopBtn = h('button.btn.sm', { style: { display: 'none' }, title: 'Esc', on: { click: () => stop() } }, icon('stop'), t('Leállítás'));
+  // the request is dropped in the backend; its answer (or error) is not shown
+  const stop = () => { if (!busy) return; stopped = true; aiStop(); };
   const ask = async (q) => {
     if (busy) return;
     busy = true;
-    send.disabled = true;
+    stopped = false;
+    send.style.display = 'none';
+    stopBtn.style.display = '';
     if (q) body.append(h('div.ai-q', q));
     input.value = '';
     const wait = h('div.ai-thinking', icon('sparkle', 'spin'), q ? t('Az AI válaszol…') : t('Az AI elemzi az eltéréseket…'));
     body.append(wait);
     wait.scrollIntoView({ block: 'end' });
     try {
+      await aiStopping;
       const res = await run(q || null, history.slice());
+      if (stopped) { wait.replaceWith(h('div.ai-q', t('Leállítva.'))); return; }
       wait.remove();
       history.push({ q: q || '', a: res.text });
       const out = h('div.ai-ans', { html: markdown(res.text) });
@@ -449,19 +463,20 @@ function aiPanel(title, run, presets = []) {
       if (res.truncated) body.append(h('div.ai-q', t('Megjegyzés: az anyag túl nagy volt, csak az eleje került elemzésre.')));
       out.scrollIntoView({ block: 'start' });
     } catch (e) {
-      wait.replaceWith(h('div', { style: { color: 'var(--danger)' } }, String(e)));
-    } finally { busy = false; send.disabled = false; input.focus(); }
+      wait.replaceWith(stopped ? h('div.ai-q', t('Leállítva.')) : h('div', { style: { color: 'var(--danger)' } }, String(e)));
+    } finally { busy = false; send.style.display = ''; stopBtn.style.display = 'none'; input.focus(); }
   };
-  input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(input.value.trim()); } });
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(input.value.trim()); } if (e.key === 'Escape' && busy) { e.preventDefault(); e.stopPropagation(); stop(); } });
   const panel = h('div.ai-panel',
     h('div.pane-h', h('span.spark', icon('sparkle')), title, h('span.sub', ` · ${aiModel() || aiProviderName()}`), h('span.grow'),
       h('button.icon-btn', { title: t('Szöveg másolása'), on: { click: () => navigator.clipboard.writeText(body.innerText).then(() => toast(t('Vágólapra másolva'), 'ok', 1500)) } }, icon('copy')),
-      h('button.icon-btn', { title: t('Bezárás'), on: { click: () => panel.remove() } }, icon('close'))),
+      h('button.icon-btn', { title: t('Bezárás'), on: { click: () => { stop(); panel.remove(); } } }, icon('close'))),
     body,
     h('div.ai-foot',
       presets.length ? h('div.ai-presets', presets.map((p) => h('button.btn.sm', { on: { click: () => ask(p) } }, p))) : null,
-      h('div.ai-askrow', input, send)));
+      h('div.ai-askrow', input, send, stopBtn)));
   document.body.append(panel);
+  panel.stopAi = stop;
   ask('');
 }
 
@@ -754,7 +769,7 @@ async function settingsDlg(startTab) {
   try { await invoke('update_server_check', { url: updServer.value }); S.settings.update_server = updServer.value.trim(); }
   catch (e) { toast(String(e), 'err'); }
   await saveSettings();
-  if (!aiOn()) document.querySelector('.ai-panel')?.remove();
+  if (!aiOn()) closeAiPanel();
   applyLang();
   applyTheme();
   renderAll();
@@ -1002,7 +1017,7 @@ async function boot() {
     else if ((e.altKey && e.key === 'ArrowUp') || (e.key === 'F8' && e.shiftKey)) { e.preventDefault(); v?.go?.(-1); }
     else if (e.altKey && e.key === 'ArrowRight' && v?.copyCurrent) { e.preventDefault(); v.copyCurrent('toR'); }
     else if (e.altKey && e.key === 'ArrowLeft' && v?.copyCurrent) { e.preventDefault(); v.copyCurrent('toL'); }
-    else if (e.key === 'Escape') { const ai = document.querySelector('.ai-panel'); if (ai) ai.remove(); else if (v?.running && !document.querySelector('.overlay')) v.stop?.(); }
+    else if (e.key === 'Escape') { const ai = document.querySelector('.ai-panel'); if (ai) closeAiPanel(); else if (v?.running && !document.querySelector('.overlay')) v.stop?.(); }
   });
   let wheelSum = 0, wheelLast = 0, wheelAt = 0;
   addEventListener('wheel', (e) => {
