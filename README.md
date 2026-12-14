@@ -31,7 +31,7 @@
 
 DiffStar is a file and folder comparison tool with a **Tauri 2 and Rust** backend. It is the sibling of [GitStar](https://github.com/zstarczali/GitStar) and shares its themes, dialogs and AI setup.
 
-Current version **0.2.5**. See [What's new](whatsnew.txt) for the release history.
+Current version **0.2.6**. See [What's new](whatsnew.txt) for the release history.
 
 ## Features
 
@@ -74,7 +74,7 @@ The [installation guide](readme.txt) covers every target.
 
 ## AI setup
 
-In **Settings → AI → AI provider**, choose **Anthropic Claude (API key)**, **Claude Code CLI (your own login)** or **DeepSeek** — the same options as in GitStar. The API key is stored unencrypted in `settings.json` in the app configuration folder (on Windows `%APPDATA%\hu.diffstar.app\settings.json`).
+In **Settings → AI → AI provider**, choose **Anthropic Claude (API key)**, **Claude Code CLI (your own login)**, **DeepSeek** or **Ollama (local model)** — the same options as in GitStar. The API key is stored unencrypted in `settings.json` in the app configuration folder (on Windows `%APPDATA%\hu.diffstar.app\settings.json`).
 
 ## Keyboard shortcuts
 

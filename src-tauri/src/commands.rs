@@ -348,7 +348,11 @@ pub async fn ai_folder(
         return Err(tr("Az AI funkciók ki vannak kapcsolva (Beállítások → AI).", "The AI features are switched off (Settings → AI)."));
     }
     let fallback = cfg.fallback_encoding.clone();
-    let budget = if cfg.ai_provider == "deepseek" { 120_000 } else { 300_000 };
+    let budget = match cfg.ai_provider.as_str() {
+        "deepseek" => 120_000,
+        "ollama" => crate::ollama::max_input_chars().min(300_000),
+        _ => 300_000,
+    };
     let (l, r) = (left.clone(), right.clone());
     let diffs = blocking(move || {
         let mut out = String::new();
@@ -379,6 +383,12 @@ pub async fn ai_folder(
     let user = ai_user(ctx, &history.unwrap_or_default(), question, "Summarise this folder comparison and give advice using the default structure.");
     let text = ai_run(&cfg, ai::folder_system(&cfg.ai_language), user).await?;
     Ok(AiResult { text, truncated })
+}
+
+/// The Stop button of the AI panel / AI buttons.
+#[tauri::command]
+pub fn ai_cancel() {
+    crate::ai::cancel();
 }
 
 /// Settings → AI → Test: a tiny request with the values typed in the dialog.
