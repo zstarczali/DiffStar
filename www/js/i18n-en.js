@@ -55,7 +55,7 @@ export const EN = {
   'Keresés': 'Find',
   'Keresés mindkét oldalon (Ctrl+F)': 'Find on both sides (Ctrl+F)',
   'Váltás sötét és világos téma között (a többi téma a Beállításokban)': 'Switch between the dark and light themes (the other themes are in Settings)',
-  'Adomány': 'Donate',
+  'Vegyél nekem egy kávét': 'Buy me a coffee',
   'A DiffStar ingyenes. Ha hasznos neked, egy kis adománnyal támogathatod a fejlesztést.': 'DiffStar is free. If you find it useful, a small donation supports its development.',
   'Beállítások': 'Settings',
   'Névjegy': 'About',

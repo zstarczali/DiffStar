@@ -1,7 +1,7 @@
 DiffStar Installation Guide
 ===========================
 
-Version 0.2.6
+Version 0.2.7
 -------------
 On macOS the self-update installs the new version and restarts
 DiffStar, instead of only opening the downloaded .dmg.
@@ -10,10 +10,10 @@ Folder comparison has three views (details tree, small icons, large icons
 with image previews), and a duplicate finder looks for files with the same
 content in one or two folders. See whatsnew.txt for the release history.
 
-The main-window Donate button appears after 10 minutes of foreground
-use. The timer pauses while the window is unfocused or hidden and
-resets each time DiffStar starts. You can also donate from the About
-dialog at any time.
+The main-window "Buy me a coffee" button appears after 10 minutes of
+foreground use. The timer pauses while the window is unfocused or hidden
+and resets each time DiffStar starts. The button is also available in the
+About dialog at any time.
 
 Download
 --------
