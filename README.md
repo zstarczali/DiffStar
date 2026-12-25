@@ -25,13 +25,13 @@
   <a href="https://github.com/zstarczali/DiffStar#readme"><img src="https://img.shields.io/badge/English-ddd" alt="English"></a>
   <a href="https://github.com/zstarczali/DiffStar#readme"><img src="https://img.shields.io/badge/Magyar-ddd" alt="Magyar"></a>
   <a href="https://github.com/zstarczali/GitStar"><img src="https://img.shields.io/badge/sibling-GitStar-8a2be2" alt="GitStar"></a>
-  <a href="https://github.com/zstarczali/FtpStar"><img src="https://img.shields.io/badge/sibling-FtpStar-8a2be2" alt="FtpStar"></a>
+  <a href="https://github.com/zstarczali/FtpStar"><img src="https://img.shields.io/badge/sibling-FileStar-8a2be2" alt="FileStar"></a>
 </p>
 <!-- badges:end -->
 
 DiffStar is a file and folder comparison tool with a **Tauri 2 and Rust** backend. It is the sibling of [GitStar](https://github.com/zstarczali/GitStar) and shares its themes, dialogs and AI setup.
 
-Current version **0.2.7**. See [What's new](whatsnew.txt) for the release history.
+Current version **0.2.8**. See [What's new](whatsnew.txt) for the release history.
 
 ## Features
 
@@ -100,7 +100,7 @@ src-tauri/src/
   files.rs      Loading with encoding / BOM / line-ending detection, safe saving, binary summary
   dirs.rs       Folder tree comparison and copying
   dups.rs       Duplicate finder and recycle bin
-  thumb.rs      Image thumbnails (shared with FtpStar)
+  thumb.rs      Image thumbnails (shared with FileStar)
   ai.rs         AI API calls and prompts
   commands.rs   Tauri commands
 www/js/

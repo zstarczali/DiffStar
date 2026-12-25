@@ -1,5 +1,5 @@
 // Image thumbnails for the icon views: made in Rust (local_thumb), cached here,
-// loaded only when the tile scrolls into view (taken over from FtpStar).
+// loaded only when the tile scrolls into view (taken over from FileStar).
 
 import { invoke } from './util.js';
 
