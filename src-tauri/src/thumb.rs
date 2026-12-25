@@ -1,5 +1,5 @@
 //! Thumbnails of image files for the icon views: a small JPEG / PNG as a data
-//! URL. (Shared with FtpStar.)
+//! URL. (Shared with FileStar.)
 
 use base64::Engine;
 use image::ImageFormat;

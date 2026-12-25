@@ -226,7 +226,7 @@
 [data-theme="modern-dark"] .dv-head, [data-theme="modern-dark"] .dv-opts, [data-theme="modern-dark"] .fv-cols { backdrop-filter: blur(18px) saturate(1.3); }
 [data-theme="ai"] .dv-head { background: rgba(17, 10, 34, 0.72); }
 
-/* ── folder view: icon views (taken over from FtpStar) ── */
+/* ── folder view: icon views (taken over from FileStar) ── */
 .fv-views { display: flex; gap: 1px; }
 .fv-views .icon-btn { width: 24px; height: 24px; }
 .fv-views .icon-btn svg.i { width: 15px; height: 15px; }
